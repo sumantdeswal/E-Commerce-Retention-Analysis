@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+
+# Raw & exported data files
+data/raw/*.csv
+data/raw/*.zip
+data/exports/*.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/

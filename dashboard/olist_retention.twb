@@ -1,0 +1,175 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook source-build='2024.1.0' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences>
+    <preference name='ui.encoding.shelf.height' value='24' />
+    <preference name='ui.shelf.height' value='26' />
+  </preferences>
+  <datasources>
+    <datasource caption='vw_cohort_retention' inline='true' name='federated.cohort' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='vw_cohort_retention' name='textscan.cohort'>
+            <connection class='textscan' directory='data/exports' filename='vw_cohort_retention.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.cohort' name='vw_cohort_retention.csv' table='[vw_cohort_retention#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='date' name='cohort_month' ordinal='0' />
+            <column datatype='string' name='cohort_label' ordinal='1' />
+            <column datatype='integer' name='cohort_index' ordinal='2' />
+            <column datatype='integer' name='cohort_size' ordinal='3' />
+            <column datatype='integer' name='active_customers' ordinal='4' />
+            <column datatype='real' name='retention_rate_pct' ordinal='5' />
+          </columns>
+        </relation>
+      </connection>
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+    </datasource>
+    <datasource caption='vw_segment_summary' inline='true' name='federated.segments' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='vw_segment_summary' name='textscan.segments'>
+            <connection class='textscan' directory='data/exports' filename='vw_segment_summary.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.segments' name='vw_segment_summary.csv' table='[vw_segment_summary#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name='customer_segment' ordinal='0' />
+            <column datatype='integer' name='customer_count' ordinal='1' />
+            <column datatype='real' name='pct_of_customers' ordinal='2' />
+            <column datatype='real' name='total_revenue' ordinal='3' />
+            <column datatype='real' name='pct_of_revenue' ordinal='4' />
+            <column datatype='real' name='avg_ltv' ordinal='5' />
+            <column datatype='real' name='avg_recency_days' ordinal='6' />
+            <column datatype='real' name='avg_orders' ordinal='7' />
+            <column datatype='real' name='avg_review_score' ordinal='8' />
+            <column datatype='real' name='pct_with_late_delivery' ordinal='9' />
+          </columns>
+        </relation>
+      </connection>
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+    </datasource>
+    <datasource caption='vw_category_retention' inline='true' name='federated.categories' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='vw_category_retention' name='textscan.categories'>
+            <connection class='textscan' directory='data/exports' filename='vw_category_retention.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.categories' name='vw_category_retention.csv' table='[vw_category_retention#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name='category_english' ordinal='0' />
+            <column datatype='integer' name='acquired_customers' ordinal='1' />
+            <column datatype='integer' name='repeat_customers' ordinal='2' />
+            <column datatype='real' name='repeat_rate_pct' ordinal='3' />
+            <column datatype='real' name='first_order_revenue_total' ordinal='4' />
+            <column datatype='real' name='avg_first_order_value' ordinal='5' />
+            <column datatype='real' name='avg_review_score' ordinal='6' />
+            <column datatype='real' name='late_delivery_pct' ordinal='7' />
+          </columns>
+        </relation>
+      </connection>
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name='Cohort Retention Heatmap'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='vw_cohort_retention' name='federated.cohort' />
+          </datasources>
+          <datasource-dependencies datasource='federated.cohort'>
+            <column datatype='integer' name='[cohort_index]' role='dimension' type='ordinal' />
+            <column datatype='string' name='[cohort_label]' role='dimension' type='nominal' />
+            <column datatype='real' name='[retention_rate_pct]' role='measure' type='quantitative' />
+            <column-instance column='[cohort_index]' derivation='None' name='[none:cohort_index:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[cohort_label]' derivation='None' name='[none:cohort_label:nk]' pivot='key' type='nominal' />
+            <column-instance column='[retention_rate_pct]' derivation='Avg' name='[avg:retention_rate_pct:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Square' />
+            <encodings>
+              <color column='[federated.cohort].[avg:retention_rate_pct:qk]' />
+              <text column='[federated.cohort].[avg:retention_rate_pct:qk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.cohort].[none:cohort_label:nk]</rows>
+        <cols>[federated.cohort].[none:cohort_index:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name='RFM Customer Segments'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='vw_segment_summary' name='federated.segments' />
+          </datasources>
+          <datasource-dependencies datasource='federated.segments'>
+            <column datatype='string' name='[customer_segment]' role='dimension' type='nominal' />
+            <column datatype='real' name='[total_revenue]' role='measure' type='quantitative' />
+            <column datatype='real' name='[pct_of_revenue]' role='measure' type='quantitative' />
+            <column-instance column='[customer_segment]' derivation='None' name='[none:customer_segment:nk]' pivot='key' type='nominal' />
+            <column-instance column='[total_revenue]' derivation='Sum' name='[sum:total_revenue:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane>
+            <mark class='Bar' />
+          </pane>
+        </panes>
+        <rows>[federated.segments].[none:customer_segment:nk]</rows>
+        <cols>[federated.segments].[sum:total_revenue:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name='Category Repeat Rates'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='vw_category_retention' name='federated.categories' />
+          </datasources>
+          <datasource-dependencies datasource='federated.categories'>
+            <column datatype='string' name='[category_english]' role='dimension' type='nominal' />
+            <column datatype='real' name='[repeat_rate_pct]' role='measure' type='quantitative' />
+            <column-instance column='[category_english]' derivation='None' name='[none:category_english:nk]' pivot='key' type='nominal' />
+            <column-instance column='[repeat_rate_pct]' derivation='Avg' name='[avg:repeat_rate_pct:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane>
+            <mark class='Bar' />
+          </pane>
+        </panes>
+        <rows>[federated.categories].[none:category_english:nk]</rows>
+        <cols>[federated.categories].[avg:repeat_rate_pct:qk]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name='Olist Retention Overview'>
+      <size maxheight='850' maxwidth='1300' minheight='850' minwidth='1300' />
+      <zones>
+        <zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>
+          <zone h='98118' id='2' param='vert' type-v2='layout-flow' w='98769' x='615' y='941'>
+            <zone h='49059' id='3' name='Cohort Retention Heatmap' w='98769' x='615' y='941' />
+            <zone h='49059' id='4' param='horz' type-v2='layout-flow' w='98769' x='615' y='50000'>
+              <zone h='49059' id='5' name='RFM Customer Segments' w='49384' x='615' y='50000' />
+              <zone h='49059' id='6' name='Category Repeat Rates' w='49385' x='49999' y='50000' />
+            </zone>
+          </zone>
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+</workbook>
